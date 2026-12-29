@@ -7,16 +7,13 @@ use PHPUnit\Framework\TestCase;
 
 class JsonExceptionTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function it_can_get_json_error_message()
+    public function test_it_can_get_json_error_message(): void
     {
-        $exception = new MaximumStackDepthExceededException();
+        $exception = new MaximumStackDepthExceededException;
 
         $msg = $exception->getJsonErrorMessage();
 
-        $this->assertInternalType('string', $msg);
+        $this->assertIsString($msg);
         $this->assertEquals('JSON_ERROR_DEPTH The maximum stack depth has been exceeded', $msg);
     }
 }
