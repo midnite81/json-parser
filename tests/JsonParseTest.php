@@ -2,18 +2,16 @@
 
 namespace Midnite81\JsonParser\Tests;
 
+use Midnite81\JsonParser\Exceptions\JsonException;
 use Midnite81\JsonParser\JsonParse;
 use PHPUnit\Framework\TestCase;
 
 class JsonParseTest extends TestCase
 {
-    /**
-     * @test
-     */
-    public function it_can_encode_valid_json()
+    public function test_it_can_encode_valid_json(): void
     {
         $array = [
-            'message' => 'hello world'
+            'message' => 'hello world',
         ];
 
         $json = JsonParse::encode($array);
@@ -21,81 +19,51 @@ class JsonParseTest extends TestCase
         $this->assertJson($json);
     }
 
-    /**
-     * @test
-     * @expectedException Midnite81\JsonParser\Exceptions\JsonException
-     */
-    public function it_throws_an_error_when_encoding()
+    public function test_it_throws_an_error_when_encoding(): void
     {
-        $array = [
-            'message' => 999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999 *
-                        999999999999999999999999999999999999 * 999999999999999999999999999999999999
-        ];
+        $this->expectException(JsonException::class);
 
-        $json = JsonParse::encode($array);
-
-        $this->assertJson($json);
+        JsonParse::encode(['message' => INF]);
     }
 
-    /**
-     * @test
-     */
-    public function it_can_decode_valid_json_as_object()
+    public function test_it_can_decode_valid_json_as_object(): void
     {
         $jsonString = '{"message":"Hello World"}';
 
         $decoded = JsonParse::decode($jsonString);
 
-        $this->assertInternalType('object', $decoded);
-        $this->assertObjectHasAttribute('message', $decoded);
+        $this->assertIsObject($decoded);
+        $this->assertObjectHasProperty('message', $decoded);
     }
 
-    /**
-     * @test
-     */
-    public function it_can_decode_valid_json_as_array()
+    public function test_it_can_decode_valid_json_as_array(): void
     {
         $jsonString = '{"message":"Hello World"}';
 
         $decoded = JsonParse::decode($jsonString, true);
 
-        $this->assertInternalType('array', $decoded);
+        $this->assertIsArray($decoded);
         $this->assertArrayHasKey('message', $decoded);
     }
 
-    /**
-     * @test
-     */
-    public function it_can_pretify_json()
+    public function test_it_can_pretify_json(): void
     {
         $jsonString = '{"message":"Hello World"}';
 
         $result = JsonParse::decodePretty($jsonString);
 
-        echo $result;
-
         $expected = "{\n    \"message\": \"Hello World\"\n}";
 
-        $this->assertInternalType('string', $result);
+        $this->assertIsString($result);
         $this->assertEquals($expected, $result);
     }
 
-
-    /**
-     * @test
-     * @expectedException Midnite81\JsonParser\Exceptions\JsonException
-     */
-    public function it_can_throw_generic_error_on_decode()
+    public function test_it_can_throw_generic_error_on_decode(): void
     {
+        $this->expectException(JsonException::class);
+
         $jsonString = '{"message":"Hello ';
 
         JsonParse::decode($jsonString, true);
     }
-
 }
